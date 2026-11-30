@@ -1,7 +1,7 @@
 # --- PROJECT ---
 
 [project]
-name = "em-ec-ml-class-2026"
+name = "airline"
 version = "0.1.0"
 description = "Teaching material for EM/EC Lyon Data Science class, 2026"
 readme = "README.md"
@@ -41,7 +41,7 @@ package = true
 # --- CLI ---
 
 [project.scripts]
-eclyon = "eclyon.__main__:main"
+airline = "Airline.__main__:main"
 
 # --- CODE-QA ---
 

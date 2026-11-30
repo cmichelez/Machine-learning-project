@@ -8,7 +8,7 @@ import pandas as pd
 import yaml
 from PIL import Image
 
-from eclyon.transforms import process_df
+from Airline.transforms import process_df
 
 # validation set given in notebook
 N_VALID = 12000
