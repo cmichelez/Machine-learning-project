@@ -25,6 +25,7 @@ dependencies = [
     "pyarrow>=26.0.0",
     "fire>=0.7.1",
     "torch>=2.15.0",
+    "xgboost>=3.4.1",
 ]
 
 [dependency-groups]
