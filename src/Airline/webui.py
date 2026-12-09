@@ -1,89 +1,118 @@
-import os
-from pathlib import Path
-
 import dill
 import gradio as gr
-import numpy as np
 import pandas as pd
-import yaml
-from PIL import Image
 
-from Airline.transforms import process_df
+def load_resources(data_path, model_path):
+    with open(data_path, "rb") as file:
+        data = dill.load(file)
 
-# validation set given in notebook
-N_VALID = 12000
+    x = data["X"]
+    y = data["y"]
 
-
-def load_resources(data_path: str, model_path: str, images_path: str) -> dict:
-    """
-    Load data, regression model and bulldozer images.
-    """
-    # import raw data
-    df_raw = pd.read_feather(data_path)
-
-    # preprocess data
-    x, y, nas = process_df(df_raw, "SalePrice")
-    x, y = x[N_VALID:], y[N_VALID:]
-
-    # load regression model
     with open(model_path, "rb") as file:
         model = dill.load(file)
 
-    # load bulldozer images
-    imgs = []
-    for img_file in os.listdir(images_path):
-        img = Image.open(os.path.join(images_path, img_file))
-        imgs.append(np.array(img))
-
-    return {"X": x, "y": y, "model": model, "imgs": imgs}
+    return {"X": x, "y": y, "model": model}
 
 
-def build_webui(config_path: str | Path) -> gr.Blocks:
-    """
-    A webui app displaying bulldozer estimated vs. real prices.
-    """
-    with open(config_path) as f:
-        config = yaml.safe_load(f)
-    res = load_resources(**config)
+def build_webui(data_path, model_path):
 
-    def show_bulldozer(index):
-        """
-        Return image, estimated price, real price and features of a bulldozer.
-        """
-        if index is None:
-            return None, "", "", None
+    res = load_resources(data_path, model_path)
+
+    def show_passenger(index):
+
         index = int(index)
 
-        img = res["imgs"][index % len(res["imgs"])]
+        row = res["X"].iloc[[index]]
 
-        row = res["X"].values[index]
-        pred_price = int(np.exp(res["model"].predict([row])[0]))
-        true_price = int(np.exp(res["y"][index]))
+        prediction = res["model"].predict(row)[0]
 
-        features = pd.DataFrame({"Feature": res["X"].columns, "Value": [str(v) for v in row]})
-        return img, f"{pred_price} Euros", f"{true_price} Euros", features
+        gold = res["y"].iloc[index]
 
-    with gr.Blocks(title="Choose a bulldozer") as demo:
-        gr.Markdown("# Choose a bulldozer")
+        labels = {
+            0: "Neutral / Dissatisfied",
+            1: "Satisfied"
+        }
+
+        predicted_label = labels[prediction]
+        actual_label = labels[gold]
+
+        features = pd.DataFrame({
+            "Feature": row.columns,
+            "Value": row.iloc[0].astype(str).values
+        })
+
+        return predicted_label, actual_label, features
+
+    with gr.Blocks(title="Airline Satisfaction") as demo:
+
+        gr.Markdown("# Airline Satisfaction Prediction")
+
+        gr.Markdown("Select a passenger to compare predicted and actual satisfaction.")
+
         index = gr.Dropdown(
-            choices=list(range(1, N_VALID + 1)),
-            value=None,
-            label="Choose a bulldozer index",
+            choices=list(range(len(res["X"]))),
+            value=0,
+            label="Select passenger index"
         )
-        gr.Markdown("## Selected bulldozer")
-        image = gr.Image(label="Bulldozer", interactive=False, height=400)
+
         with gr.Row():
-            pred = gr.Textbox(label="Estimated price", interactive=False)
-            gold = gr.Textbox(label="Real price", interactive=False)
-        gr.Markdown("## Bulldozer features")
+            pred = gr.Textbox(
+                label="Predicted Satisfaction",
+                interactive=False
+            )
+
+            gold = gr.Textbox(
+                label="Actual Satisfaction",
+                interactive=False
+            )
+
+        gr.Markdown("## Passenger Features")
+
         table = gr.Dataframe(interactive=False)
 
-        index.change(show_bulldozer, index, [image, pred, gold, table])
+        index.change(
+            fn=show_passenger,
+            inputs=index,
+            outputs=[pred, gold, table]
+        )
+
+        demo.load(
+            fn=show_passenger,
+            inputs=index,
+            outputs=[pred, gold, table]
+        )
+
     return demo
 
+    def show_passenger(index):
 
-def run_webui(config_path: str | Path):
-    """
-    Launch the bulldozer price webui.
-    """
-    build_webui(config_path).launch(footer_links=["settings"])
+        index = int(index)
+
+        row = res["X"].iloc[[index]]
+
+        prediction = res["model"].predict(row)[0]
+
+        gold = res["y"].iloc[index]
+
+        labels = {
+            0: "Neutral / Dissatisfied",
+            1: "Satisfied"
+        }
+
+        predicted_label = labels[prediction]
+        actual_label = labels[gold]
+
+        features = pd.DataFrame({
+            "Feature": row.columns,
+            "Value": row.iloc[0].astype(str).values
+        })
+
+        return predicted_label, actual_label, features
+
+
+def run_webui(
+    data_path="test_data.pkl",
+    model_path="model.pkl"
+):
+    build_webui(data_path, model_path).launch()
