@@ -1,6 +1,6 @@
 from fire import Fire
 
-from eclyon.webui import run_webui
+from Airline.webui import run_webui
 
 
 def main():
