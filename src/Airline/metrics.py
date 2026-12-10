@@ -33,10 +33,9 @@ def specificity_score(y_true, y_pred, neg_label, pos_label) -> float:
     """
     Computes the proba that the label is 0 knowing that the prediction is 0.
     """
-    y__0 = [(true, pred) for true, pred in zip(y_true, y_pred, strict=True) if pred == neg_label]
-    y_00 = [(true, pred) for true, pred in y__0 if true == neg_label]
-    spec = 0.0 if len(y__0) == 0 else len(y_00) / len(y__0)
-    return spec
+    y_0_ = [(true, pred)for true, pred in zip(y_true, y_pred, strict=True) if true == neg_label]
+    y_00 = [(true, pred) for true, pred in y_0_ if pred == neg_label]
+    return 0.0 if len(y_0_) == 0 else len(y_00) / len(y_0_)
 
 
 def fpr_score(y_true, y_pred, neg_label, pos_label) -> float:
@@ -119,4 +118,14 @@ def precision_recall_curve_with_threshold(clf, X, y, threshold=0.5):  # noqa: N8
         plt.ylabel(r"Precision $P(\, 1\, | \widehat{1})$                                ", rotation="horizontal")
 
     plt.show()
+    return
+
+def probability_perf(y_true, proba) -> None:
+    """
+    Evaluate the quality of the predicted probabilities of the positive class.
+    """
+    y_true = [int(v) for v in y_true]
+    print("ROC AUC : {:.3f}".format(metrics.roc_auc_score(y_true, proba)))
+    print("Log loss : {:.3f}".format(metrics.log_loss(y_true, proba)))
+    print("Brier score : {:.3f}".format(metrics.brier_score_loss(y_true, proba)))
     return
