@@ -177,7 +177,7 @@ Machine-learning-project/
 |-- notebooks/
 |   |-- Logistic regression.ipynb
 |   |-- Boosted trees.ipynb
-    |-- Random forests.ipnyb
+|   |-- Random forests.ipnyb
 |   |-- Comparing the models.ipynb
 |   `-- Demo.ipynb
 |

@@ -12,12 +12,12 @@ Predict whether an airline customer is satisfied or not, using the information w
 - Source: `data.csv` (airline dataset from Kaggle : https://www.kaggle.com/datasets/arseniyshutko/binary-aviation-satisfaction-129k).
 - Volume: [129880 rows] x [22 columns]. 
 - Features: [types: numeric / categorical, e.g. travel type, class, service ratings, delays].
-- Target: satisfaction ([satisfied / neutral or dissatisfied]), class balance [X% / Y%].
+- Target: satisfaction ([satisfied / neutral or dissatisfied]).
 - Quality: [only one column contained missing values, see `data preprocessing.md`].
 
 ## Approach 
 1. Preprocessing: handle missing values, numericalise categorical variables, keep only meaningful columns.
-2. Balanced validation set: balanced on satisfaction and on other variables such as type of travel; models are trained on the rest.
+2. Validation set: the last 26,000 rows of the cleaned data (file order, no shuffling); we checked that it is representative of the training set (satisfaction rate, type of travel, class); models are trained on the remaining 103,487 rows.
 3. Three classification models, built from the course labs: **logistic regression**, **random forest**, **boosted trees (using two different methods)**.
 4. Evaluation on the validation set, then interpretation (feature and permutation importance).
 

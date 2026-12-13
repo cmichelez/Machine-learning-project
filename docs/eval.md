@@ -32,7 +32,7 @@
 | Random forest, first version (20 trees, depth 20, all features per split) | 0.998 | 0.946 | 0.052 | 20,000 rows |
 | Random forest, grid search | not printed | 0.960 | n/a | full train |
 | XGBoost (500 trees, lr 0.05) | 0.972 | 0.962 | 0.010 | full train |
-| CatBoost (500 iterations, lr 0.05) | 0.964 | 0.962 | 0.003 | full train |
+| CatBoost (500 iterations, lr 0.05) | 0.964 | 0.962 | 0.002 | full train |
 
 ### Random forest: from a single tree to the tuned forest
 
