@@ -144,3 +144,5 @@ def run_webui(
     model_path="model.pkl"
 ):
     build_webui(data_path, model_path).launch()
+
+''' uv run airline webui '''
